@@ -1,0 +1,208 @@
+[
+  {
+    "name": "Пральний порошок Ariel Automat 3kg",
+    "price": 285,
+    "image_url": "",
+    "description": {
+      "type": "Пральний порошок",
+      "brand": "Ariel",
+      "weight": "3 кг",
+      "country": "Польща"
+    }
+  },
+  {
+    "name": "Гель для прання Persil Universal 2.7L",
+    "price": 345,
+    "image_url": "",
+    "description": {
+      "type": "Гель для прання",
+      "brand": "Persil",
+      "volume": "2.7 л",
+      "country": "Німеччина"
+    }
+  },
+  {
+    "name": "Кондиціонер Lenor Gold Orchid 1.8L",
+    "price": 210,
+    "image_url": "",
+    "description": {
+      "type": "Кондиціонер",
+      "brand": "Lenor",
+      "volume": "1.8 л",
+      "aroma": "Орхідея"
+    }
+  },
+  {
+    "name": "Мийний засіб Fairy Lemon 900ml",
+    "price": 95,
+    "image_url": "",
+    "description": {
+      "type": "Мило для посуду",
+      "brand": "Fairy",
+      "volume": "900 мл",
+      "aroma": "Лимон"
+    }
+  },
+  {
+    "name": "Хлорка Domestos Citrus 1L",
+    "price": 110,
+    "image_url": "",
+    "description": {
+      "type": "Універсальний засіб",
+      "brand": "Domestos",
+      "volume": "1 л",
+      "scent": "Цитрус"
+    }
+  },
+  {
+    "name": "Мийний засіб Cif Cream Original 500ml",
+    "price": 89,
+    "image_url": "",
+    "description": {
+      "type": "Крем для чищення",
+      "brand": "Cif",
+      "volume": "500 мл"
+    }
+  },
+  {
+    "name": "Рідке мило Dove Deep Moisture 500ml",
+    "price": 120,
+    "image_url": "",
+    "description": {
+      "type": "Рідке мило",
+      "brand": "Dove",
+      "volume": "500 мл"
+    }
+  },
+  {
+    "name": "Освіжувач повітря AirWick Magnolia 240ml",
+    "price": 145,
+    "image_url": "",
+    "description": {
+        "type": "Освіжувач повітря",
+        "brand": "AirWick",
+        "volume": "240 мл",
+        "scent": "Магнолія"
+    }
+  },
+  {
+    "name": "Губки кухонні Vortex 5шт",
+    "price": 39,
+    "image_url": "",
+    "description": {
+      "type": "Губки",
+      "brand": "Vortex",
+      "count": "5 шт"
+    }
+  },
+  {
+    "name": "Універсальний засіб Mr. Proper 1L",
+    "price": 115,
+    "image_url": "",
+    "description": {
+      "type": "Універсальний засіб",
+      "brand": "Mr. Proper",
+      "volume": "1 л"
+    }
+  },
+  {
+    "name": "Антібактеріальний спрей Savo 500ml",
+    "price": 130,
+    "image_url": "",
+    "description": {
+      "type": "Антисептик",
+      "brand": "Savo",
+      "volume": "500 мл"
+    }
+  },
+  {
+    "name": "Туалетний гель Bref Power 700ml",
+    "price": 99,
+    "image_url": "",
+    "description": {
+      "type": "Гель для туалету",
+      "brand": "Bref",
+      "volume": "700 мл"
+    }
+  },
+  {
+    "name": "Відбілювач Vanish Oxi Action 1L",
+    "price": 165,
+    "image_url": "",
+    "description": {
+      "type": "Відбілювач",
+      "brand": "Vanish",
+      "volume": "1 л"
+    }
+  },
+  {
+    "name": "Пральні капсули Tide PODS 32шт",
+    "price": 265,
+    "image_url": "",
+    "description": {
+      "type": "Капсули",
+      "brand": "Tide",
+      "count": "32 шт"
+    }
+  },
+  {
+    "name": "Мило для рук Safeguard 450ml",
+    "price": 70,
+    "image_url": "",
+    "description": {
+      "type": "Мило",
+      "brand": "Safeguard",
+      "volume": "450 мл"
+    }
+  },
+  {
+    "name": "Рідкий засіб для прання Woolite Black 2L",
+    "price": 185,
+    "image_url": "",
+    "description": {
+      "type": "Гель для прання",
+      "brand": "Woolite",
+      "volume": "2 л"
+    }
+  },
+  {
+    "name": "Антинакипин Calgon 500g",
+    "price": 175,
+    "image_url": "",
+    "description": {
+      "type": "Антинакипин",
+      "brand": "Calgon",
+      "weight": "500 г"
+    }
+  },
+  {
+    "name": "Пральний порошок Surf Color 3kg",
+    "price": 199,
+    "image_url": "",
+    "description": {
+      "type": "Пральний порошок",
+      "brand": "Surf",
+      "weight": "3 кг"
+    }
+  },
+  {
+    "name": "Засіб для миття вікон Clin Lemon 500ml",
+    "price": 69,
+    "image_url": "",
+    "description": {
+      "type": "Засіб для вікон",
+      "brand": "Clin",
+      "volume": "500 мл"
+    }
+  },
+  {
+    "name": "Засіб для унітазу WC Duck Active Gel 750ml",
+    "price": 89,
+    "image_url": "",
+    "description": {
+      "type": "Гель для унітазу",
+      "brand": "WC Duck",
+      "volume": "750 мл"
+    }
+  }
+]

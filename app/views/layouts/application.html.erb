@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>ChemStore</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <%= csrf_meta_tags %>
+  <%= csp_meta_tag %>
+  <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+  <%= javascript_importmap_tags %>
+</head>
+
+<body style="margin:0; font-family:Arial, sans-serif; background:#eef4ec;">
+
+<style>
+@keyframes fadeIn { from{opacity:0; transform:translateY(-15px);} to{opacity:1; transform:translateY(0);} }
+@keyframes pulseButton { 0%{transform:scale(1);} 50%{transform:scale(1.07);} 100%{transform:scale(1);} }
+@keyframes softGlow { from{box-shadow:0 0 0 rgba(255,255,255,0);} to{box-shadow:0 0 20px rgba(255,255,255,0.6);} }
+@keyframes logoFloat { 0%{transform:translateY(0);} 50%{transform:translateY(-3px);} 100%{transform:translateY(0);} }
+
+/* 🔥 ГРАДІЄНТ-ПЕРЕЛИВ ДЛЯ "Ви увійшли як" */
+@keyframes greenShift {
+  0% { background:#d8f5d0; color:#1c3a20; }
+  25% { background:#c9efc3; color:#204425; }
+  50% { background:#b7e8b1; color:#1a3b1e; }
+  75% { background:#c9efc3; color:#204425; }
+  100%{ background:#d8f5d0; color:#1c3a20; }
+}
+
+.user-status {
+  padding:8px 15px;
+  border-radius:10px;
+  font-weight:700;
+  animation:greenShift 4s infinite ease-in-out;
+  box-shadow:0 3px 10px rgba(0,0,0,0.1);
+  display:inline-block;
+}
+</style>
+<% if logged_in? %>
+
+<header id="header" style="
+  max-width:100%;
+  background:linear-gradient(135deg, #a8d5a2, #c7e8c1);
+  padding:15px 20px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  color:#234d23;
+  position:sticky;
+  top:0;
+  z-index:1000;
+  border-bottom:3px solid #7bbf78;
+  animation:fadeIn 0.9s ease;
+  transition:0.4s;
+">
+<script>
+document.addEventListener("scroll", () => {
+  const h = document.getElementById("header");
+  if (window.scrollY > 15) {
+    h.style.background = "linear-gradient(135deg, #9ccc91, #bfe0b9)";
+    h.style.transform = "scale(1.01)";
+  } else {
+    h.style.background = "linear-gradient(135deg, #a8d5a2, #c7e8c1)";
+    h.style.transform = "scale(1)";
+  }
+});
+</script>
+
+<div style="display:flex; align-items:center; gap:20px; flex-wrap:wrap; max-width:100%;">
+
+  <!-- ЛОГО -->
+  <div style="
+    font-size:26px; 
+    font-weight:900; 
+    letter-spacing:2px; 
+    color:#1f3f20;
+    white-space:nowrap;
+    animation:logoFloat 3s infinite ease-in-out;
+    text-shadow:1px 1px 2px rgba(255,255,255,0.8);
+  ">
+    GREEN CHEM STORE
+  </div>
+
+  <!-- МЕНЮ -->
+  <nav style="display:flex; gap:12px; flex-wrap:wrap;">
+    <a href="/products" style="padding:8px 14px; background:rgba(255,255,255,0.45); border-radius:6px; font-weight:600; color:#234d23; text-decoration:none; transition:0.3s;"
+      onmouseover="this.style.background='#ffffff'; this.style.animation='softGlow 0.6s forwards';"
+      onmouseout="this.style.background='rgba(255,255,255,0.45)'; this.style.boxShadow='none';">
+      ГОЛОВНА
+    </a>
+
+    <a href="/delivery" style="padding:8px 14px; background:rgba(255,255,255,0.45); border-radius:6px; font-weight:600; color:#234d23; text-decoration:none; transition:0.3s;"
+      onmouseover="this.style.background='#ffffff'; this.style.animation='softGlow 0.6s forwards';"
+      onmouseout="this.style.background='rgba(255,255,255,0.45)'; this.style.boxShadow='none';">
+      ОПЛАТА ТА ДОСТАВКА
+    </a>
+
+    <a href="/about" style="padding:8px 14px; background:rgba(255,255,255,0.45); border-radius:6px; font-weight:600; color:#234d23; text-decoration:none; transition:0.3s;"
+      onmouseover="this.style.background='#ffffff'; this.style.animation='softGlow 0.6s forwards';"
+      onmouseout="this.style.background='rgba(255,255,255,0.45)'; this.style.boxShadow='none';">
+      ПРО НАС
+    </a>
+  </nav>
+</div>
+
+<!-- ПРАВА СТОРОНА -->
+
+  <div style="display:flex; align-items:center; gap:15px; flex-wrap:wrap; margin-top:10px;">
+
+      <a href="/cart" class="cart-btn">Корзина 🛒</a>
+<style>
+.cart-btn {
+  padding: 12px 25px;
+  border-radius: 50px;
+  background: linear-gradient(135deg, #A1CDA8, #2E4D23);
+  color: white;
+  font-weight: bold;
+  text-decoration: none;
+  font-size: 16px;
+  border: 2px solid #fff;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+  transition: all 0.3s ease;
+  overflow: hidden;
+}
+
+.cart-btn::before {
+  content: '';
+  position: absolute;
+  width: 0;
+  height: 100%;
+  top: 0;
+  left: 0;
+  background: rgba(255,255,255,0.2);
+  transition: width 0.4s ease;
+  z-index: 0;
+}
+
+.cart-btn:hover::before {
+  width: 100%;
+}
+
+.cart-btn:hover {
+  transform: scale(1.05) rotate(-2deg);
+  box-shadow: 0 7px 20px rgba(0,0,0,0.4);
+}
+
+.cart-btn span {
+  position: relative;
+  z-index: 1;
+}
+</style>
+
+    <!-- 🔥 ТУТ АНІМАЦІЯ -->
+    <span class="user-status">
+      Ви увійшли як:
+      <strong><%= current_user.admin? ? "Адміністратор" : "Покупець" %></strong>
+    </span>
+
+    <%= button_to "Вийти", logout_path, method: :delete,
+      style: '
+        background:#61b15a;
+        color:white;
+        border:none;
+        padding:10px 18px;
+        border-radius:6px;
+        cursor:pointer;
+        font-size:14px;
+        font-weight:bold;
+        transition:0.3s;
+        animation:pulseButton 2s infinite ease-in-out;
+      ',
+      form: { style: "margin:0;" }
+    %>
+
+  </div>
+
+
+</header>
+<% end %>
+
+<div style="padding:20px;">
+  <%= yield %>
+</div>
+
+</body>
+</html>

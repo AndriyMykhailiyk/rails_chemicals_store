@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Вхід</title>
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <%= csrf_meta_tags %>
+  <%= csp_meta_tag %>
+
+<style>
+  body {
+    margin: 0;
+    padding: 0;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+
+    /* Анімований неоновий зелений фон */
+    background: linear-gradient(135deg, #0f4c16, #0a8a3d, #0ac25c);
+    background-size: 300% 300%;
+    animation: gradientMove 12s ease infinite;
+    color: #eaffea;
+  }
+
+  @keyframes gradientMove {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  /* Контейнер */
+  .login-container {
+    width: 100%;
+    max-width: 420px;
+    padding: 45px 55px;
+    border-radius: 25px;
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(18px);
+    box-shadow: 0 0 25px rgba(0, 255, 100, 0.3);
+
+    text-align: center;
+    animation: fadeIn 0.9s ease-out, float 6s ease-in-out infinite;
+  }
+
+  @keyframes fadeIn {
+    from { transform: translateY(30px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  @keyframes float {
+    0% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+    100% { transform: translateY(0); }
+  }
+
+  h2 {
+    margin-bottom: 25px;
+    font-size: 2.3em;
+    font-weight: bold;
+    color: #bfffbe;
+    text-shadow: 0 0 15px rgba(0,255,120,0.6);
+    animation: glowText 2.5s ease-in-out infinite;
+  }
+
+  @keyframes glowText {
+    0% { text-shadow: 0 0 10px rgba(0,255,120,0.3); }
+    50% { text-shadow: 0 0 20px rgba(0,255,120,0.9); }
+    100% { text-shadow: 0 0 10px rgba(0,255,120,0.3); }
+  }
+
+  .hidden { display: none; }
+
+  /* Поля вводу */
+  input[type="text"], input[type="password"] {
+    width: 100%;
+    padding: 15px 22px;
+    margin: 10px 0 22px 0;
+    border: none;
+    border-radius: 50px;
+    background: rgba(0, 255, 120, 0.15);
+    color: #eaffea;
+    font-size: 1.1em;
+    outline: none;
+    box-shadow: 0 0 10px rgba(0,255,120,0.2);
+    transition: 0.3s ease;
+  }
+
+  input[type="text"]:focus, input[type="password"]:focus {
+    background: rgba(0, 255, 120, 0.25);
+    box-shadow: 0 0 15px rgba(0,255,120,0.5);
+    transform: scale(1.03);
+  }
+
+  /* Кнопка */
+  input[type="submit"] {
+    width: 100%;
+    padding: 15px 0;
+    border: none;
+    border-radius: 50px;
+    background: linear-gradient(135deg, #12ff72, #07b84f);
+    color: #003a11;
+    font-size: 1.3em;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+    box-shadow: 0 0 15px rgba(0,255,120,0.5);
+  }
+
+  input[type="submit"]:hover {
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: 0 0 25px rgba(0,255,120,0.9);
+  }
+
+  /* Перемикач форм */
+  .switch-btn {
+    margin-top: 15px;
+    cursor: pointer;
+    display: inline-block;
+    color: black;
+    font-size: 1.05em;
+    text-decoration: underline;
+    transition: 0.3s ease;
+  }
+
+  .switch-btn:hover {
+    color: #ffffff;
+    text-shadow: 0 0 10px rgba(0,255,120,0.7);
+    transform: scale(1.05);
+  }
+
+  .flash-alert, .flash-notice {
+    margin-top: 15px;
+    font-weight: bold;
+    font-size: 1.1em;
+    text-shadow: 0 0 10px rgba(0,0,0,0.3);
+    animation: fadeIn 1s ease;
+  }
+
+  .flash-alert { color: #ff7070; }
+  .flash-notice { color: #9bffb3; }
+</style>
+
+ </head>
+
+<body>
+
+  <div class="login-container">
+
+    <!-- ФОРМА ВХОДУ -->
+    <div id="loginForm">
+      <h2>Вхід</h2>
+
+      <%= form_with url: login_path, method: :post do %>
+        <%= text_field_tag :login, nil, placeholder: "Логін" %>
+        <%= password_field_tag :password, nil, placeholder: "Пароль" %>
+        <%= submit_tag "Увійти" %>
+      <% end %>
+
+      <div class="switch-btn" onclick="showRegister()">Немає акаунта? Зареєструватися</div>
+    </div>
+
+
+    <!-- ФОРМА РЕЄСТРАЦІЇ -->
+    <div id="registerForm" class="hidden">
+      <h2>Реєстрація</h2>
+
+      <%= form_with url: register_path, method: :post do %>
+        <%= text_field_tag :login, nil, placeholder: "Придумайте логін" %>
+        <%= password_field_tag :password, nil, placeholder: "Придумайте пароль" %>
+        <%= submit_tag "Зареєструватися" %>
+      <% end %>
+
+      <div class="switch-btn" onclick="showLogin()">Вже є акаунт? Увійти</div>
+    </div>
+
+
+    <% if flash[:alert] %>
+      <p class="flash-alert"><%= flash[:alert] %></p>
+    <% end %>
+    <% if flash[:notice] %>
+      <p class="flash-notice"><%= flash[:notice] %></p>
+    <% end %>
+
+  </div>
+
+<script>
+  function showRegister() {
+    document.getElementById("loginForm").classList.add("hidden");
+    document.getElementById("registerForm").classList.remove("hidden");
+  }
+
+  function showLogin() {
+    document.getElementById("registerForm").classList.add("hidden");
+    document.getElementById("loginForm").classList.remove("hidden");
+  }
+</script>
+
+</body>
+</html>

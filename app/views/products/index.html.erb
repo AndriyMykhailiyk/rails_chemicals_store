@@ -1,0 +1,439 @@
+<h1>Каталог побутової хімії</h1>
+
+<div style="display: flex; justify-content: space-around; margin-bottom: 20px;">
+
+<%= form_with url: products_path, method: :get, local: true do %>
+  <div class="sort-container">
+    <label>Сортувати:</label>
+    <select name="sort">
+      <option value="">Без сортування</option>
+      <option value="price_asc">Ціна ↑</option>
+      <option value="price_desc">Ціна ↓</option>
+    </select>
+    <%= submit_tag "OK" %>
+  </div>
+<% end %>
+
+<div class="search-container" style="display: flex; align-items: center; gap: 15px;">
+  
+  <div class="favorites-wrapper" style="text-align: center;">
+    <div id="favorites-count" class="favorites-count">0</div>
+
+    <button id="favorites-btn" class="favorites-btn">
+      ❤️ Вибране
+    </button>
+  </div>
+
+  <input type="text" id="search-input" placeholder="Пошук товару...">
+</div>
+
+</div>
+
+<div class="products-grid">
+  <% @products.each do |product| %>
+<div class="product-card" data-name="<%= product.name.downcase %>">
+      <% 
+        # Підставляємо реальні фото побутової хімії замість тексту
+       product_images = [
+          "https://omixcdn.com/img/catalog/pralnij-poroshok-ariel-avtomat-3kg-ukr.jpg", # Миючі засоби
+          "https://content.rozetka.com.ua/goods/images/big/624921266.webp", # Побутова хімія
+          "https://aquamarket.ua/35327-large_default/lenor-golden-orchid-fabric-softener-18-l.jpg", # Чистячі засоби
+          "https://happypen-photos.s3.eu-north-1.amazonaws.com/714801/conversions/zidkoe-moyushhee-sredstvo-900ml-limon-fairy0-middle-size.jpg", # Миючі засоби
+          "https://chustoland.com.ua/image-cache/?w=400&h=400&a=3&fi=33462&wt=0&bg=ffffff&f=static-files%2Fimg%2Fgoods%2Fe0%2F70%2Fsavo-spray-antibakterialniy-zasib-proti-tsvili-i-gribka-500-ml-8420775.jpg", # Побутова хімія
+          "https://img.officeman.ua/products/800/800/59587_gel-dlya-tualeta-bref-power-10-v1-yarko-belyy-700-ml-bf-10863.jpg", # Чистячі засоби
+          "https://pwa-api.eva.ua/img/512/512/resize/7/7/777368_1_1725540100.jpg", # Миючі засоби
+          "https://cdn.kasta.ua/image/1035/s3/supplier_provided_link/feed/d7a/0a4/c20/485/9d9/4eb/5e7/28d/22c.jpeg", # Побутова хімія
+          "https://www.watsons.ua/medias/sys_master/front-prd/front-prd/9007348711454/-Calgon-151471.jpg", # Засоби для прання
+          "https://images.silpo.ua/v2/products/1600x1600/webp/0a506a96-5c3d-497a-98ac-8ecba71f0e2e.png", # Побутова хімія
+          "https://ak.ua/files/resized/products/02283.600x800.jpg", # Миючі засоби
+          "https://content1.rozetka.com.ua/goods/images/big/181860134.jpg"  # Чистячі засоби
+        ]
+        random_image = product_images.sample
+      %>
+      <img src="<%= random_image %>" alt="<%= product.name %>" loading="lazy">
+
+      <h3><%= product.name %></h3>
+      <p class="price"><%= product.price %> грн</p>
+
+      <p class="description">
+        <% if product.description.present? %>
+          <% desc_hash = eval(product.description) rescue {} %>
+          <%= desc_hash.values.join(", ") %>
+        <% else %>
+          Нема опису
+        <% end %>
+      </p>
+<div class="favorite-icon" data-id="<%= product.id %>">♡</div>
+
+      <button class="buy-btn" data-id="<%= product.id %>">Придбати</button>
+
+      <% if current_user.admin? %>
+        <%= link_to "Редагувати", edit_product_path(product), class: "admin-edit-btn" %>
+      <% end %>
+    </div>
+  <% end %>
+</div>
+
+<div id="notification" class="notification">Товар додано у кошик ✅</div>
+<div id="purchase-alert" class="purchase-alert">Покупку оформлено успішно ❤️</div>
+
+<style>
+body {
+  font-family: 'Arial', sans-serif;
+  background: linear-gradient(to right, #F4F6F0, #E8F1E5);
+  margin: 0;
+ 
+  color: #2E4D23;
+}
+
+h1 {
+  text-align: center;
+  margin-bottom: 30px;
+  font-size: 2.5rem;
+  background: linear-gradient(90deg, #A1CDA8, #2E4D23);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.sort-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 30px;
+  gap: 10px;
+}
+
+.sort-container select,
+.sort-container input[type="submit"] {
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid #2E4D23;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.sort-container select:hover,
+.sort-container input[type="submit"]:hover {
+  transform: scale(1.05);
+}
+
+.products-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 20px;
+}
+
+.product-card {
+  background: linear-gradient(145deg, #DFF1D8, #E8F1E5);
+  border-radius: 15px;
+  padding: 15px;
+  box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  opacity: 0;
+  transform: translateY(20px);
+  animation: fadeInUp 0.5s forwards;
+}
+
+@keyframes fadeInUp {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.product-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+}
+
+.product-card img {
+  width: 150px;
+  height: 150px;
+  object-fit: cover;
+  border-radius: 12px;
+  margin-bottom: 10px;
+  border: 2px solid #2E4D23;
+  transition: transform 0.3s ease;
+}
+
+.product-card:hover img {
+  transform: scale(1.05);
+}
+
+.no-image {
+  width: 150px;
+  height: 150px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #BFD9B5;
+  color: #2E4D23;
+  border-radius: 12px;
+  margin-bottom: 10px;
+}
+
+.product-card h3 {
+  margin: 5px 0;
+  text-align: center;
+  font-size: 1.1rem;
+  min-height: 2.5rem;
+  display: flex;
+  align-items: center;
+}
+
+.product-card .price {
+  font-weight: bold;
+  color: #1B3311;
+  margin: 5px 0 10px 0;
+  font-size: 1.2rem;
+}
+
+.product-card .description {
+  font-size: 0.9rem;
+  color: #2E4D23;
+  text-align: center;
+  margin-bottom: 10px;
+  min-height: 3rem;
+  display: flex;
+  align-items: center;
+}
+
+.product-card button.buy-btn {
+  background-color: #2E4D23;
+  color: #F4F6F0;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: all 0.2s ease;
+  width: 100%;
+  margin-top: auto;
+}
+
+.product-card button.buy-btn:hover {
+  background-color: #1B3311;
+  transform: scale(1.05);
+}
+
+.admin-edit-btn {
+  margin-top: 10px;
+  background-color: #A1CDA8;
+  color: #2E4D23;
+  padding: 8px 15px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-size: 0.9rem;
+  transition: all 0.2s ease;
+  display: inline-block;
+}
+
+.admin-edit-btn:hover {
+  background-color: #8FB88F;
+  transform: scale(1.05);
+}
+
+.notification {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  background-color: #A1CDA8;
+  color: #2E4D23;
+  padding: 12px 20px;
+  border-radius: 10px;
+  box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+  display: none;
+  font-weight: bold;
+  z-index: 999;
+  animation: slideDown 0.4s ease forwards;
+}
+
+@keyframes slideDown {
+  from { transform: translateY(-20px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.controls-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+  max-width: 900px;
+  margin-left: auto;
+  margin-right: auto;
+  gap: 20px;
+}
+
+.sort-container select,
+.sort-container input[type="submit"],
+.search-container input {
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid #2E4D23;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.sort-container select:hover,
+.sort-container input[type="submit"]:hover,
+.search-container input:hover {
+  transform: scale(1.05);
+}
+
+.search-container input {
+  width: 200px;
+}
+
+.purchase-alert {
+  position: fixed;
+  bottom: 20px;
+  left: 20px;
+  background-color: #d9534f;
+  color: #fff;
+  padding: 14px 22px;
+  border-radius: 10px;
+  font-weight: bold;
+  display: none;
+  z-index: 1000;
+  box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+  animation: slideUp 0.4s ease forwards;
+}
+
+@keyframes slideUp {
+  from { transform: translateY(20px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.favorite-icon {
+  font-size: 26px;
+  cursor: pointer;
+  transition: 0.3s;
+  position: absolute;
+  right: 15px;
+  top: 15px;
+  color: #666;
+}
+
+.favorite-icon.active {
+  color: red;
+  transform: scale(1.3);
+  text-shadow: 0 0 10px rgba(255,0,0,0.6);
+}
+
+.favorites-btn {
+  background: linear-gradient(90deg, #ffcccc, #ff7777);
+  border: none;
+  padding: 10px 18px;
+  border-radius: 10px;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.favorites-btn:hover {
+  transform: scale(1.05);
+}
+
+.favorites-count {
+  font-size: 14px;
+  font-weight: bold;
+  color: red;
+}
+
+
+</style>
+
+<script>
+document.querySelectorAll('.buy-btn').forEach((btn, index) => {
+  btn.style.animationDelay = `${index*0.1}s`; // каскадна анімація
+  btn.addEventListener('click', function() {
+    const productId = this.dataset.id;
+
+    fetch('/cart/add', {
+      method: 'POST',
+      headers: {
+        'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').content,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ product_id: productId })
+    })
+    .then(response => response.json())
+    .then(data => {
+      if(data.success) {
+        const notification = document.getElementById('notification');
+        notification.style.display = 'block';
+        notification.textContent = "Товар додано у кошик ✅";
+        setTimeout(() => { notification.style.display = 'none'; }, 2000);
+          showPurchaseAlert();
+
+      }
+    });
+  });
+});
+
+
+// Пошук динамічно
+const searchInput = document.getElementById('search-input');
+const productCards = document.querySelectorAll('.product-card');
+
+searchInput.addEventListener('input', function() {
+  const query = this.value.toLowerCase();
+  productCards.forEach(card => {
+    const name = card.dataset.name;
+    if(name.includes(query)) {
+      card.style.display = 'flex';
+    } else {
+      card.style.display = 'none';
+    }
+  });
+});
+// Червоне повідомлення про покупку
+function showPurchaseAlert() {
+  const alert = document.getElementById('purchase-alert');
+  alert.style.display = 'block';
+  setTimeout(() => {
+    alert.style.display = 'none';
+  }, 2000);
+}
+
+// -------------------- ВИБРАНЕ ------------------------
+
+async function toggleFavorite(productId, icon) {
+  const response = await fetch('/favorites/toggle', {
+    method: 'POST',
+    headers: {
+      'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').content,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ product_id: productId })
+  });
+
+  const data = await response.json();
+
+  if (data.status === "added") {
+    icon.classList.add("active");
+  } else {
+    icon.classList.remove("active");
+  }
+
+  document.getElementById("favorites-count").textContent = data.count;
+}
+
+// Обробка кліків сердечок
+document.querySelectorAll(".favorite-icon").forEach(icon => {
+  icon.addEventListener("click", () => {
+    toggleFavorite(icon.dataset.id, icon);
+  });
+});
+
+// Перехід на сторінку вибраного
+document.getElementById("favorites-btn").addEventListener("click", () => {
+  window.location.href = "/favorites";
+});
+
+
+</script>

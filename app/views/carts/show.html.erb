@@ -1,0 +1,430 @@
+<h2 style="text-align:center; color:#2E4D23; font-family: 'Arial', sans-serif;">Ваша корзина</h2>
+
+<div class="cart-container">
+  <!-- Ліва частина: товари -->
+  <div id="cart-items" class="cart-items"></div>
+
+  <!-- Права частина: промокод та підсумок -->
+  <div id="cart-summary" class="cart-promo">
+    <h3>Ваше замовлення</h3>
+    <p>Сумарна ціна: <span id="total-price">0 ₴</span></p>
+    <p>Знижка (10%): <span id="discount-price">0 ₴</span></p>
+    <p>Фінальна ціна: <span id="final-price">0 ₴</span></p>
+
+    <input type="text" id="promo-code" placeholder="Введіть промокод">
+    <button id="apply-promo">Застосувати</button>
+    <button id="checkout-btn">Оплатити замовлення</button>
+  </div>
+</div>
+
+<!-- Модальне вікно оплати -->
+<div id="payment-modal" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <h2>Оплата замовлення</h2>
+    <form id="payment-form">
+      <p>Сумарна сума до оплати: <span id="modal-final-price">0 ₴</span></p>
+      <label>Ім'я на картці</label>
+      <input type="text" name="name" required>
+
+      <label>Email</label>
+      <input type="email" name="email" required>
+
+      <label>Номер картки</label>
+      <input type="text" name="card" maxlength="16" required>
+
+      <label>Термін дії (MM/YY)</label>
+      <input type="text" name="expiry" maxlength="5" required>
+
+      <label>CVV</label>
+      <input type="text" name="cvv" maxlength="3" required>
+
+      <button type="submit">Оплатити</button>
+    </form>
+    <p id="payment-success" class="success-msg">Оплата успішна ✅</p>
+  </div>
+</div>
+
+<style>
+body {
+  background-color: #F4F6F0;
+  font-family: 'Arial', sans-serif;
+  margin: 0;
+  padding: 20px;
+  color: #2E4D23;
+}
+
+.cart-container {
+  display: flex;
+  gap: 20px;
+  max-width: 900px;
+  margin: 0 auto;
+  justify-content: center;
+}
+
+/* Ліва частина: товари */
+.cart-items {
+  flex: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.cart-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: #E8F1E5;
+  padding: 15px 20px;
+  border-radius: 12px;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  opacity: 0;
+  transform: translateY(20px);
+  animation: fadeInUp 0.5s forwards;
+}
+
+@keyframes fadeInUp {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.cart-item img {
+  width: 60px;
+  height: 60px;
+  object-fit: cover;
+  border-radius: 10px;
+  margin-right: 15px;
+  border: 2px solid #2E4D23;
+}
+
+.cart-item strong {
+  color: #2E4D23;
+  flex: 1;
+  font-size: 1.1rem;
+}
+
+.cart-item span {
+  font-weight: bold;
+  color: #1B3311;
+  margin-right: 15px;
+}
+
+.cart-item button {
+  background-color: #2E4D23;
+  color: #F4F6F0;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: all 0.2s ease;
+}
+
+.cart-item button:hover {
+  background-color: #1B3311;
+  transform: scale(1.05);
+}
+
+/* Права частина: промокод та підсумок */
+.cart-promo {
+  flex: 1;
+  background-color: #DFF1D8;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  height: fit-content;
+}
+
+.cart-promo h3 {
+  color: #2E4D23;
+  margin-top: 0;
+  text-align: center;
+}
+
+.cart-promo p {
+  font-size: 1.1rem;
+  color: #2E4D23;
+}
+
+.cart-promo span {
+  font-weight: bold;
+  color: #1B3311;
+  font-size: 1.2rem;
+}
+
+.cart-promo input {
+  width: 100%;
+  padding: 8px 10px;
+  margin: 10px 0;
+  border-radius: 8px;
+  border: 1px solid #2E4D23;
+  font-size: 1rem;
+}
+
+.cart-promo button {
+  width: 100%;
+  background-color: #2E4D23;
+  color: #F4F6F0;
+  border: none;
+  padding: 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 1rem;
+  transition: all 0.2s ease;
+  margin-top: 5px;
+}
+
+.cart-promo button:hover {
+  background-color: #1B3311;
+  transform: scale(1.02);
+}
+
+/* Модальне вікно */
+.modal {
+  display: none;
+  position: fixed;
+  z-index: 1000;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  background-color: rgba(0,0,0,0.6);
+}
+
+.modal-content {
+  background-color: #DFF1D8;
+  margin: 10% auto;
+  padding: 20px;
+  border-radius: 12px;
+  width: 400px;
+  max-width: 90%;
+  position: relative;
+  box-shadow: 0 6px 15px rgba(0,0,0,0.3);
+}
+
+.modal-content h2 {
+  text-align: center;
+  color: #2E4D23;
+}
+
+.modal-content input {
+  width: 100%;
+  padding: 8px 10px;
+  margin: 8px 0;
+  border-radius: 8px;
+  border: 1px solid #2E4D23;
+}
+
+.modal-content button {
+  width: 100%;
+  padding: 10px;
+  margin-top: 10px;
+  border-radius: 8px;
+  border: none;
+  background-color: #2E4D23;
+  color: #F4F6F0;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.modal-content button:hover {
+  background-color: #1B3311;
+}
+
+.close {
+  position: absolute;
+  top: 10px;
+  right: 15px;
+  font-size: 1.5rem;
+  font-weight: bold;
+  cursor: pointer;
+  color: #2E4D23;
+}
+
+.success-msg {
+  display: none;
+  text-align: center;
+  color: green;
+  font-weight: bold;
+  margin-top: 10px;
+}
+
+/* Повідомлення про порожній кошик */
+.empty-cart-msg {
+  text-align: center;
+  font-size: 2rem;
+  font-weight: bold;
+  color: #2E4D23;
+  padding: 100px 20px;
+}
+</style>
+
+<script>
+let currentTotal = 0;
+
+// Рендер товарів у кошику
+function renderCart(products) {
+  const cartDiv = document.getElementById('cart-items');
+  const summaryDiv = document.getElementById('cart-summary');
+  cartDiv.innerHTML = "";
+
+  if(products.length === 0) {
+    summaryDiv.style.display = "none";
+    cartDiv.innerHTML = `<div class="empty-cart-msg">Товарів в корзині немає 😔</div>`;
+    currentTotal = 0;
+    updateSummary();
+    return;
+  }
+
+  summaryDiv.style.display = "block";
+  let totalPrice = 0;
+
+  products.forEach((product, index) => {
+    const price = Number(product.price) || 0;
+    const quantity = Number(product.quantity) || 1;
+    const itemTotal = price * quantity;
+
+    totalPrice += itemTotal;
+
+    const productDiv = document.createElement('div');
+    productDiv.classList.add('cart-item');
+    productDiv.style.animationDelay = `${index * 0.1}s`;
+
+    productDiv.innerHTML = `
+      <img src="${product.image_url}" alt="${product.name}">
+      <strong>${product.name}</strong>
+      
+      <div style="display:flex; align-items:center; gap:10px;">
+        <button class="qty-minus" data-id="${product.id}" style="padding:6px 10px;">−</button>
+        <span class="qty-count" data-id="${product.id}" style="font-weight:bold;">${quantity}</span>
+        <button class="qty-plus" data-id="${product.id}" style="padding:6px 10px;">+</button>
+      </div>
+
+      <span>${itemTotal} ₴</span>
+      <button class="remove-btn" data-id="${product.id}">Видалити</button>
+    `;
+
+    cartDiv.appendChild(productDiv);
+  });
+
+  currentTotal = totalPrice;
+  updateSummary();
+
+  // ======= КНОПКИ ВИДАЛЕННЯ =======
+  document.querySelectorAll('.remove-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      const productId = this.dataset.id;
+      fetch('/cart/remove', {
+        method: 'DELETE',
+        headers: {
+          'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').content,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ product_id: productId })
+      })
+      .then(response => response.json())
+      .then(products => renderCart(products));
+    });
+  });
+
+  // ======= КНОПКИ ЗБІЛЬШЕННЯ КІЛЬКОСТІ =======
+  document.querySelectorAll('.qty-plus').forEach(btn => {
+    btn.addEventListener('click', function() {
+      const productId = this.dataset.id;
+
+      fetch('/cart/increase', {
+        method: 'PATCH',
+        headers: {
+          'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').content,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ product_id: productId })
+      })
+      .then(res => res.json())
+      .then(products => renderCart(products));
+    });
+  });
+
+  // ======= КНОПКИ ЗМЕНШЕННЯ КІЛЬКОСТІ =======
+  document.querySelectorAll('.qty-minus').forEach(btn => {
+    btn.addEventListener('click', function() {
+      const productId = this.dataset.id;
+
+      fetch('/cart/decrease', {
+        method: 'PATCH',
+        headers: {
+          'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').content,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ product_id: productId })
+      })
+      .then(res => res.json())
+      .then(products => renderCart(products));
+    });
+  });
+}
+
+// Оновлення підсумку
+function updateSummary() {
+  const totalPriceEl = document.getElementById('total-price');
+  const discountPriceEl = document.getElementById('discount-price');
+  const finalPriceEl = document.getElementById('final-price');
+  const modalPriceEl = document.getElementById('modal-final-price');
+
+  totalPriceEl.textContent = currentTotal + " ₴";
+
+  const discount = (currentTotal * 0.10).toFixed(2);
+  discountPriceEl.textContent = discount + " ₴";
+
+  const finalPrice = (currentTotal - discount).toFixed(2);
+  finalPriceEl.textContent = finalPrice + " ₴";
+
+  modalPriceEl.textContent = finalPrice + " ₴";
+}
+
+// Промокод
+document.getElementById('apply-promo').addEventListener('click', function() {
+  const code = document.getElementById('promo-code').value.trim();
+  if(code !== "") {
+    alert("Промокод застосовано! Знижка 10% активна.");
+    updateSummary();
+  } else {
+    alert("Введіть промокод.");
+  }
+});
+
+// Модальне вікно оплати
+const checkoutBtn = document.getElementById('checkout-btn');
+const modal = document.getElementById('payment-modal');
+const closeModalBtn = document.querySelector('.modal .close');
+const paymentForm = document.getElementById('payment-form');
+const successMsg = document.getElementById('payment-success');
+
+checkoutBtn.addEventListener('click', () => {
+  modal.style.display = "block";
+  successMsg.style.display = "none";
+  paymentForm.style.display = "block";
+});
+
+closeModalBtn.onclick = () => modal.style.display = "none";
+window.onclick = (event) => { if(event.target == modal) modal.style.display = "none"; }
+
+// Оплата
+paymentForm.addEventListener('submit', function(e) {
+  e.preventDefault();
+  paymentForm.style.display = "none";
+  successMsg.style.display = "block";
+  setTimeout(() => modal.style.display = "none", 2000);
+});
+
+// Завантаження товарів
+fetch('/cart.json')
+  .then(response => response.json())
+  .then(products => renderCart(products));
+</script>

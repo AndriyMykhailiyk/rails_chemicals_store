@@ -1,0 +1,25 @@
+<h2>Редагування товару</h2>
+
+<%= form_with model: @product do |f| %>
+  <div>
+    <label>Назва:</label>
+    <%= f.text_field :name %>
+  </div>
+
+  <div>
+    <label>Ціна:</label>
+    <%= f.number_field :price, step: 0.01 %>
+  </div>
+
+  <div>
+    <label>Фото URL:</label>
+    <%= f.text_field :image_url %>
+  </div>
+
+  <div>
+    <label>Опис (JSON):</label>
+    <%= f.text_area :description %>
+  </div>
+
+  <%= f.submit "Зберегти" %>
+<% end %>

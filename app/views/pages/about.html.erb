@@ -1,0 +1,188 @@
+<h1 class="about-title">Про наш магазин побутової хімії</h1>
+
+<div class="about-container">
+
+  <!-- Блок 1: Про компанію -->
+  <section class="about-block fade-in">
+    <h2>Хто ми такі</h2>
+    <p>
+      Ми – сучасний інтернет-магазин побутової хімії, який дбає про чистоту вашого дому та комфорт вашої родини.
+      У нашому асортименті тільки перевірені бренди, які гарантують якість та безпечність продукції.
+    </p>
+    <p>
+      Наша команда професіоналів щодня працює над тим, щоб ви отримували товари швидко та зручно,
+      а процес покупки був максимально простим та приємним.
+    </p>
+    <img src="https://images.unsplash.com/photo-1589395595558-59b84e9f82b2?auto=format&fit=crop&w=600&q=80" alt="Наш магазин" class="about-image">
+  </section>
+
+  <!-- Блок 2: Наші переваги -->
+  <section class="about-block fade-in delay-1">
+    <h2>Наші переваги</h2>
+    <ul>
+      <li>✅ Широкий асортимент якісної побутової хімії</li>
+      <li>✅ Швидка доставка по всій Україні</li>
+      <li>✅ Зручна оплата онлайн та при отриманні</li>
+      <li>✅ Постійні акції та знижки для наших клієнтів</li>
+      <li>✅ Консультації та підтримка 24/7</li>
+    </ul>
+  </section>
+
+  <!-- Блок 3: Команда -->
+  <section class="about-block fade-in delay-2">
+    <h2>Наша команда</h2>
+    <p>
+      Ми – команда ентузіастів, які люблять чистоту і порядок. Кожен співробітник відповідає за якість продуктів та сервісу,
+      щоб ви завжди були задоволені покупкою.
+    </p>
+    <div class="team-grid">
+      <div class="team-member fade-in">
+        <img src="https://randomuser.me/api/portraits/women/44.jpg" alt="Менеджер">
+        <h4>Олена</h4>
+        <p>Менеджер магазину</p>
+      </div>
+      <div class="team-member fade-in delay-1">
+        <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="Логіст">
+        <h4>Іван</h4>
+        <p>Логістика та доставка</p>
+      </div>
+      <div class="team-member fade-in delay-2">
+        <img src="https://randomuser.me/api/portraits/women/65.jpg" alt="Консультант">
+        <h4>Марія</h4>
+        <p>Онлайн-консультант</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Блок 4: Контакти -->
+  <section class="about-block fade-in delay-3">
+    <h2>Контакти</h2>
+    <p>Зв’яжіться з нами будь-яким зручним способом:</p>
+    <ul>
+      <li>📞 Телефон: +380 50 123 45 67</li>
+      <li>📧 Email: info@chemstore.ua</li>
+      <li>📍 Адреса: м. Київ, вул. Чистоти, 10</li>
+      <li>🌐 Сайт: <a href="/">chemstore.ua</a></li>
+    </ul>
+  </section>
+
+</div>
+
+<style>
+body {
+  font-family: 'Arial', sans-serif;
+  background: #F4F6F0;
+  color: #2E4D23;
+  margin: 0;
+  padding: 0;
+}
+
+.about-title {
+  text-align: center;
+  font-size: 2.8rem;
+  margin: 40px 0 30px 0;
+  background: linear-gradient(90deg, #A1CDA8, #2E4D23);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.about-container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 50px;
+}
+
+.about-block {
+  background: linear-gradient(145deg, #DFF1D8, #E8F1E5);
+  padding: 25px 30px;
+  border-radius: 15px;
+  box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+  opacity: 0;
+  transform: translateY(30px);
+  transition: all 0.8s ease;
+}
+
+.about-block h2 {
+  color: #1B3311;
+  margin-bottom: 15px;
+  font-size: 1.8rem;
+}
+
+.about-block p {
+  font-size: 1rem;
+  line-height: 1.6;
+  margin-bottom: 10px;
+}
+
+.about-block ul {
+  list-style: none;
+  padding-left: 0;
+}
+
+.about-block ul li {
+  background: #A1CDA8;
+  color: #F4F6F0;
+  padding: 8px 12px;
+  margin-bottom: 8px;
+  border-radius: 8px;
+  font-weight: bold;
+  transition: all 0.3s ease;
+}
+
+.about-block ul li:hover {
+  background: #8FB88F;
+  transform: translateY(-2px);
+}
+
+.about-image {
+  width: 100%;
+  max-height: 300px;
+  object-fit: cover;
+  border-radius: 12px;
+  margin-top: 15px;
+  border: 2px solid #2E4D23;
+}
+
+.team-grid {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+
+.team-member {
+  flex: 1;
+  min-width: 200px;
+  text-align: center;
+}
+
+.team-member img {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  border: 2px solid #2E4D23;
+  object-fit: cover;
+  margin-bottom: 10px;
+}
+
+/* Анімації */
+.fade-in {
+  opacity: 0;
+  transform: translateY(30px);
+  animation: fadeInUp 1s forwards;
+}
+
+.fade-in.delay-1 { animation-delay: 0.3s; }
+.fade-in.delay-2 { animation-delay: 0.6s; }
+.fade-in.delay-3 { animation-delay: 0.9s; }
+
+@keyframes fadeInUp {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+</style>

@@ -1,0 +1,220 @@
+<%# app/views/favorites/index.html.erb %>
+
+<h1 class="fav-title">Вибрані товари ❤️</h1>
+
+<%# Масив запасних фото (використовується, якщо product.image_url порожнє) %>
+<% product_images = [
+  "https://omixcdn.com/img/catalog/pralnij-poroshok-ariel-avtomat-3kg-ukr.jpg",
+  "https://content.rozetka.com.ua/goods/images/big/624921266.webp",
+  "https://aquamarket.ua/35327-large_default/lenor-golden-orchid-fabric-softener-18-l.jpg",
+  "https://happypen-photos.s3.eu-north-1.amazonaws.com/714801/conversions/zidkoe-moyushhee-sredstvo-900ml-limon-fairy0-middle-size.jpg",
+  "https://chustoland.com.ua/image-cache/?w=400&h=400&a=3&fi=33462&wt=0&bg=ffffff&f=static-files%2Fimg%2Fgoods%2Fe0%2F70%2Fsavo-spray-antibakterialniy-zasib-proti-tsvili-i-gribka-500-ml-8420775.jpg",
+  "https://img.officeman.ua/products/800/800/59587_gel-dlya-tualeta-bref-power-10-v1-yarko-belyy-700-ml-bf-10863.jpg",
+  "https://pwa-api.eva.ua/img/512/512/resize/7/7/777368_1_1725540100.jpg",
+  "https://cdn.kasta.ua/image/1035/s3/supplier_provided_link/feed/d7a/0a4/c20/485/9d9/4eb/5e7/28d/22c.jpeg",
+  "https://www.watsons.ua/medias/sys_master/front-prd/front-prd/9007348711454/-Calgon-151471.jpg",
+  "https://images.silpo.ua/v2/products/1600x1600/webp/0a506a96-5c3d-497a-98ac-8ecba71f0e2e.png",
+  "https://ak.ua/files/resized/products/02283.600x800.jpg",
+  "https://content1.rozetka.com.ua/goods/images/big/181860134.jpg"
+] %>
+
+<div class="fav-container">
+  <% if @products.any? %>
+    <% @products.each_with_index do |product, idx| %>
+      <%# вибираємо зображення: спочатку product.image_url, інакше детермінований запасний %>
+      <% img_src = product.respond_to?(:image_url) && product.image_url.present? ? product.image_url : product_images[idx % product_images.size] %>
+
+      <div class="fav-card" data-product-id="<%= product.id %>">
+
+        <div class="fav-img-wrapper">
+          <img src="<%= img_src %>" alt="<%= h(product.name) %>" loading="lazy">
+        </div>
+
+        <h3 class="fav-name"><%= product.name %></h3>
+
+        <p class="fav-price"><%= product.price %> грн</p>
+
+        <div class="fav-actions">
+          <%= link_to "Переглянути", product_path(product), class: "fav-btn" %>
+          <button class="fav-remove" data-id="<%= product.id %>">Видалити</button>
+        </div>
+
+      </div>
+    <% end %>
+  <% else %>
+    <h2 class="fav-empty">Немає вибраних товарів 😢</h2>
+  <% end %>
+</div>
+
+<style>
+/* Заголовок */
+.fav-title {
+  text-align: center;
+  font-size: 2.4rem;
+  margin: 30px 0 20px 0;
+  background: linear-gradient(90deg, #A1CDA8, #2E4D23);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Контейнер сітки */
+.fav-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 24px;
+  padding: 0 20px 60px 20px;
+}
+
+/* Картка товару */
+.fav-card {
+  background: linear-gradient(145deg, #EAF6E8, #E6EFE5);
+  border-radius: 16px;
+  padding: 18px;
+  box-shadow: 0 8px 22px rgba(30,60,30,0.08);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: transform 0.33s cubic-bezier(.2,.9,.3,1), box-shadow 0.33s;
+  overflow: hidden;
+  position: relative;
+}
+
+.fav-card:hover {
+  transform: translateY(-10px);
+  box-shadow: 0 18px 40px rgba(30,60,30,0.14);
+}
+
+/* Фото */
+.fav-img-wrapper {
+  width: 190px;
+  height: 190px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 3px solid #2E4D23;
+  margin-bottom: 14px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.6), rgba(255,255,255,0.35));
+  transition: transform 0.28s ease;
+}
+
+.fav-card:hover .fav-img-wrapper { transform: scale(1.04); }
+
+.fav-img-wrapper img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Назва */
+.fav-name {
+  font-size: 1.05rem;
+  text-align: center;
+  color: #163a18;
+  margin: 6px 0;
+  min-height: 2.6em;
+  line-height: 1.2;
+}
+
+/* Ціна */
+.fav-price {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #254e27;
+  margin-bottom: 12px;
+}
+
+/* Кнопки дій */
+.fav-actions {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  padding-top: 8px;
+}
+
+.fav-btn {
+  flex: 1;
+  text-align: center;
+  padding: 10px 12px;
+  background: linear-gradient(90deg, #2E4D23, #1B3311);
+  color: #F4F6F0;
+  border-radius: 10px;
+  text-decoration: none;
+  font-weight: 700;
+  transition: transform 0.25s ease, box-shadow 0.25s;
+}
+
+.fav-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 18px rgba(20,40,20,0.25);
+}
+
+.fav-remove {
+  background: transparent;
+  border: 2px solid #e06b6b;
+  color: #9b2b2b;
+  padding: 8px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 700;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.fav-remove:hover {
+  background: rgba(224,107,107,0.08);
+  transform: translateY(-2px);
+}
+
+/* Порожній стан */
+.fav-empty {
+  text-align: center;
+  color: #4A6243;
+  font-size: 1.4rem;
+  grid-column: 1 / -1;
+  padding: 40px 0;
+}
+
+/* Респонсивні корекції */
+@media (max-width: 520px) {
+  .fav-img-wrapper { width: 150px; height: 150px; }
+  .fav-container { gap: 16px; }
+  .fav-title { font-size: 1.8rem; margin-top: 18px; }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  // Видалити товар з вибраного (локально — відправляєм на бекенд, контролер FavoritesController#toggle або окремий remove)
+  document.querySelectorAll('.fav-remove').forEach(btn => {
+    btn.addEventListener('click', async (e) => {
+      const id = btn.dataset.id;
+      try {
+        const res = await fetch('/favorites/toggle', {
+          method: 'POST',
+          headers: {
+            'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').content,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ product_id: id })
+        });
+        const data = await res.json();
+        if (data.success) {
+          // анімоване зникнення картки
+          const card = btn.closest('.fav-card');
+          card.style.transition = 'transform 0.35s ease, opacity 0.35s ease, height 0.35s ease, margin 0.35s ease';
+          card.style.transform = 'translateY(10px)';
+          card.style.opacity = '0';
+          card.style.height = '0px';
+          card.style.margin = '0px';
+          setTimeout(() => card.remove(), 400);
+
+          // оновити лічильник в шапці (якщо є)
+          const counter = document.getElementById('favorites-count');
+          if (counter) counter.textContent = data.count;
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    });
+  });
+});
+</script>

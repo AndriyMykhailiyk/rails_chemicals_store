@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Оплата та Доставка | Магазин побутової хімії</title>
+    <style>
+        :root {
+            --pistachio: #93C572;
+            --pistachio-light: #E8F5E2;
+            --pistachio-dark: #7AA959;
+            --green: #2E8B57;
+            --green-light: #3CB371;
+            --white: #FFFFFF;
+            --gray-light: #F5F5F5;
+            --text-dark: #333333;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: var(--gray-light);
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--pistachio), var(--green));
+            color: var(--white);
+            padding: 40px 0;
+            text-align: center;
+            border-radius: 0 0 20px 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .intro {
+            font-size: 1.2rem;
+            max-width: 800px;
+            margin: 0 auto 30px;
+            padding: 0 20px;
+        }
+        
+        .content-section {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            margin: 40px 0;
+        }
+        
+        .payment-section, .delivery-section {
+            flex: 1;
+            min-width: 300px;
+            background-color: var(--white);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease;
+        }
+        
+        .payment-section:hover, .delivery-section:hover {
+            transform: translateY(-5px);
+        }
+        
+        h2 {
+            color: var(--green);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--pistachio-light);
+            font-size: 1.8rem;
+        }
+        
+        .method-card {
+            background-color: var(--pistachio-light);
+            border-left: 4px solid var(--pistachio);
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .method-card:hover {
+            background-color: var(--pistachio);
+            color: var(--white);
+        }
+        
+        .method-card h3 {
+            margin-bottom: 10px;
+            font-size: 1.3rem;
+        }
+        
+        .method-card p {
+            margin-bottom: 10px;
+        }
+        
+        .icon {
+            font-size: 2rem;
+            margin-bottom: 15px;
+            color: var(--green);
+        }
+        
+        .method-card:hover .icon {
+            color: var(--white);
+        }
+        
+        .steps {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        .step {
+            flex: 1;
+            min-width: 200px;
+            text-align: center;
+            padding: 20px;
+            background-color: var(--white);
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+        }
+        
+        .step-number {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            background-color: var(--pistachio);
+            color: var(--white);
+            border-radius: 50%;
+            line-height: 40px;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+        
+        .faq-section {
+            background-color: var(--white);
+            border-radius: 15px;
+            padding: 30px;
+            margin: 40px 0;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .faq-item {
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--pistachio-light);
+            padding-bottom: 20px;
+        }
+        
+        .faq-question {
+            font-weight: bold;
+            color: var(--green);
+            margin-bottom: 10px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .contact-info {
+            background: linear-gradient(135deg, var(--pistachio-light), var(--white));
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            margin: 40px 0;
+        }
+        
+        .contact-info h2 {
+            color: var(--green);
+            margin-bottom: 20px;
+        }
+        
+        .btn {
+            display: inline-block;
+            background-color: var(--green);
+            color: var(--white);
+            padding: 12px 25px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+        
+        .btn:hover {
+            background-color: var(--pistachio-dark);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: var(--green);
+            margin-top: 40px;
+            border-top: 1px solid var(--pistachio-light);
+        }
+        
+        @media (max-width: 768px) {
+            .content-section {
+                flex-direction: column;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Оплата та Доставка</h1>
+            <p class="intro">Ласкаво просимо на сторінку оплати та доставки нашого магазину побутової хімії. Ми пропонуємо зручні способи оплати та швидку доставку по всій Україні.</p>
+        </div>
+    </header>
+    
+    <div class="container">
+        <div class="content-section">
+            <section class="payment-section">
+                <h2><i class="fas fa-credit-card"></i> Способи оплати</h2>
+                
+                <div class="method-card">
+                    <div class="icon">
+                        <i class="fas fa-laptop"></i>
+                    </div>
+                    <h3>Оплата карткою онлайн</h3>
+                    <p>Безпечна оплата через платіжну систему. Ми приймаємо картки Visa, MasterCard та інші.</p>
+                    <ul>
+                        <li>Миттєве підтвердження платежу</li>
+                        <li>Повна безпека ваших даних</li>
+                        <li>Зручний спосіб оплати</li>
+                    </ul>
+                </div>
+                
+                <div class="method-card">
+                    <div class="icon">
+                        <i class="fas fa-truck"></i>
+                    </div>
+                    <h3>Оплата при отриманні</h3>
+                    <p>Сплатіть замовлення при отриманні у відділенні пошти або кур'єру.</p>
+                    <ul>
+                        <li>Готівкою або карткою</li>
+                        <li>Перевірка товару перед оплатою</li>
+                        <li>Додаткові послуги пошти оплачуються окремо</li>
+                    </ul>
+                </div>
+                
+                <div class="method-card">
+                    <div class="icon">
+                        <i class="fas fa-mobile-alt"></i>
+                    </div>
+                    <h3>Оплата через мобільний додаток</h3>
+                    <p>Сплатіть замовлення через наш мобільний додаток зі знижкою 5%.</p>
+                    <ul>
+                        <li>Швидка оплата в кілька кліків</li>
+                        <li>Знижка 5% при оплаті через додаток</li>
+                        <li>Історія всіх ваших замовлень</li>
+                    </ul>
+                </div>
+            </section>
+            
+            <section class="delivery-section">
+                <h2><i class="fas fa-shipping-fast"></i> Доставка</h2>
+                
+                <div class="method-card">
+                    <div class="icon">
+                        <i class="fas fa-city"></i>
+                    </div>
+                    <h3>Кур'єрська доставка по місту</h3>
+                    <p>Швидка доставка кур'єром у межах вашого міста впродовж 1-2 днів.</p>
+                    <ul>
+                        <li>Безкоштовно при замовленні від 500 грн</li>
+                        <li>Доставка у зручний для вас час</li>
+                        <li>Можливість примірки та перевірки товару</li>
+                    </ul>
+                </div>
+                
+                <div class="method-card">
+                    <div class="icon">
+                        <i class="fas fa-map-marked-alt"></i>
+                    </div>
+                    <h3>Доставка Новою Поштою по Україні</h3>
+                    <p>Доставка у будь-яке відділення Нової Пошти по всій Україні.</p>
+                    <ul>
+                        <li>Термін доставки: 1-3 дні</li>
+                        <li>Безкоштовно при замовленні від 700 грн</li>
+                        <li>Можливість оплати при отриманні</li>
+                    </ul>
+                </div>
+                
+                <div class="method-card">
+                    <div class="icon">
+                        <i class="fas fa-store"></i>
+                    </div>
+                    <h3>Самовивіз із магазину</h3>
+                    <p>Заберіть ваше замовлення самостійно з нашого магазину.</p>
+                    <ul>
+                        <li>Безкоштовно</li>
+                        <li>Миттєве отримання замовлення</li>
+                        <li>Консультація фахівця на місці</li>
+                    </ul>
+                </div>
+            </section>
+        </div>
+        
+        <div class="steps">
+            <div class="step">
+                <div class="step-number">1</div>
+                <h3>Оформлення замовлення</h3>
+                <p>Додайте товари у кошик та заповніть форму замовлення</p>
+            </div>
+            <div class="step">
+                <div class="step-number">2</div>
+                <h3>Вибір способу оплати</h3>
+                <p>Оберіть зручний для вас спосіб оплати</p>
+            </div>
+            <div class="step">
+                <div class="step-number">3</div>
+                <h3>Вибір доставки</h3>
+                <p>Оберіть спосіб доставки та вкажіть адресу</p>
+            </div>
+            <div class="step">
+                <div class="step-number">4</div>
+                <h3>Отримання замовлення</h3>
+                <p>Отримайте ваше замовлення у зручний спосіб</p>
+            </div>
+        </div>
+        
+        <section class="faq-section">
+            <h2>Часті запитання</h2>
+            
+            <div class="faq-item">
+                <div class="faq-question">
+                    <span>Який мінімальний термін доставки?</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <p>Мінімальний термін доставки - 1 день для кур'єрської доставки по місту та самовивозу.</p>
+            </div>
+            
+            <div class="faq-item">
+                <div class="faq-question">
+                    <span>Чи можна повернути товар?</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <p>Так, ви можете повернути товар протягом 14 днів з моменту отримання, якщо він не був у використанні та зберегів товарний вигляд.</p>
+            </div>
+            
+            <div class="faq-item">
+                <div class="faq-question">
+                    <span>Чи є обмеження по вазі для доставки?</span>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+                <p>Для кур'єрської доставки по місту - до 20 кг. Для доставки Новою Поштою - до 30 кг.</p>
+            </div>
+        </section>
+        
+        <section class="contact-info">
+            <h2>Залишилися питання?</h2>
+            <p>Наша служба підтримки завжди готова допомогти вам з будь-якими питаннями щодо оплати та доставки.</p>
+            <a href="tel:+380123456789" class="btn"><i class="fas fa-phone"></i> +38 (012) 345-67-89</a>
+            <a href="mailto:support@store.com" class="btn"><i class="fas fa-envelope"></i> Написати нам</a>
+        </section>
+    </div>
+    
+    <footer>
+        <div class="container">
+            <p>© 2023 Магазин побутової хімії. Всі права захищені.</p>
+        </div>
+    </footer>
+    
+    <script>
+        // Простий скрипт для розгортання/згортання FAQ
+        document.querySelectorAll('.faq-question').forEach(question => {
+            question.addEventListener('click', () => {
+                const answer = question.nextElementSibling;
+                answer.style.display = answer.style.display === 'block' ? 'none' : 'block';
+                const icon = question.querySelector('i');
+                icon.classList.toggle('fa-chevron-up');
+                icon.classList.toggle('fa-chevron-down');
+            });
+        });
+        
+        // Приховуємо відповіді на FAQ при завантаженні сторінки
+        document.querySelectorAll('.faq-item p').forEach(answer => {
+            answer.style.display = 'none';
+        });
+    </script>
+</body>
+</html>

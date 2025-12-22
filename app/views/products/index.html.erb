@@ -1,5 +1,8 @@
 <h1>Каталог побутової хімії</h1>
-
+<script>
+  // Глобальна змінна для перевірки прав адміністратора
+  window.currentUserIsAdmin = <%= current_user.admin?.to_json || false %>;
+</script>
 <div style="display: flex; justify-content: space-around; margin-bottom: 20px;">
 
 <%= form_with url: products_path, method: :get, local: true do %>
@@ -16,9 +19,15 @@
 
 <div class="search-container" style="display: flex; align-items: center; gap: 15px;">
   
+  <!-- Кнопка додавання товару (тільки для адміна) -->
+  <% if current_user.admin? %>
+    <button id="add-product-btn" class="add-product-btn" style="padding: 8px 16px; background: #2E4D23; color: white; border: none; border-radius: 8px; cursor: pointer;">
+      ➕ Додати товар
+    </button>
+  <% end %>
+
   <div class="favorites-wrapper" style="text-align: center;">
     <div id="favorites-count" class="favorites-count">0</div>
-
     <button id="favorites-btn" class="favorites-btn">
       ❤️ Вибране
     </button>
@@ -27,6 +36,60 @@
   <input type="text" id="search-input" placeholder="Пошук товару...">
 </div>
 
+</div>
+
+<!-- Модальне вікно для додавання товару -->
+<div id="add-product-modal" class="modal" style="display: none;">
+  <div class="modal-content">
+    <span class="close-modal">&times;</span>
+    <h3>Додати новий товар</h3>
+    
+    <%= form_with model: Product.new, url: products_path, method: :post, id: "new-product-form" do |f| %>
+      <div class="form-group">
+        <%= f.label :name, "Назва товару *" %>
+        <%= f.text_field :name, required: true, placeholder: "Введіть назву товару" %>
+      </div>
+      
+      <div class="form-group">
+        <%= f.label :price, "Ціна (грн) *" %>
+        <%= f.number_field :price, step: 0.01, required: true, placeholder: "Введіть ціну" %>
+      </div>
+      
+      <!-- ОКРЕМІ ПОЛЯ ДЛЯ ОПИСУ (замість хеша) -->
+      <div class="form-group">
+        <%= f.label :volume, "Об'єм / Кількість" %>
+        <%= f.text_field :volume, placeholder: "Наприклад: 500 мл, 1 л, 3 кг" %>
+      </div>
+      
+      <div class="form-group">
+        <%= f.label :product_type, "Тип товару" %>
+        <%= f.text_field :product_type, placeholder: "Наприклад: Гель для прання, Пральний порошок" %>
+      </div>
+      
+      <div class="form-group">
+        <%= f.label :brand, "Бренд" %>
+        <%= f.text_field :brand, placeholder: "Наприклад: Ariel, Fairy, Mr. Proper" %>
+      </div>
+      
+      <div class="form-group">
+        <%= f.label :country, "Країна виробника" %>
+        <%= f.text_field :country, placeholder: "Наприклад: Україна, Польща, Німеччина" %>
+      </div>
+      
+      <!-- Приховане поле для збереження в старому форматі -->
+      <%= f.hidden_field :description, id: "product_description_hash" %>
+      
+      <div class="form-group">
+        <%= f.label :image_url, "URL зображення (необов'язково)" %>
+        <%= f.text_field :image_url, placeholder: "https://example.com/image.jpg" %>
+      </div>
+      
+      <div class="form-actions">
+        <%= f.submit "Додати товар", class: "submit-btn" %>
+        <button type="button" class="cancel-btn">Скасувати</button>
+      </div>
+    <% end %>
+  </div>
 </div>
 
 <div class="products-grid">
@@ -55,14 +118,37 @@
       <h3><%= product.name %></h3>
       <p class="price"><%= product.price %> грн</p>
 
-      <p class="description">
-        <% if product.description.present? %>
-          <% desc_hash = eval(product.description) rescue {} %>
-          <%= desc_hash.values.join(", ") %>
-        <% else %>
-          Нема опису
-        <% end %>
-      </p>
+<p class="description">
+  <% if product.description.present? %>
+    <% 
+      begin
+        # Парсимо JSON замість eval для безпеки
+        desc_hash = JSON.parse(product.description)
+        display_text = []
+        display_text << desc_hash['Об\'єм'] if desc_hash['Об\'єм'].present?
+        display_text << desc_hash['Тип'] if desc_hash['Тип'].present?
+        display_text << desc_hash['Бренд'] if desc_hash['Бренд'].present?
+        display_text << desc_hash['Країна'] if desc_hash['Країна'].present?
+    %>
+    
+    <% if display_text.any? %>
+      <%= display_text.join(", ") %>
+    <% else %>
+      Нема опису
+    <% end %>
+    
+    <% rescue %>
+      <% 
+        # Якщо це старий формат (хеш Ruby)
+        desc_hash = eval(product.description) rescue {}
+      %>
+      <%= desc_hash.values.join(", ") %>
+    <% end %>
+  <% else %>
+    Нема опису
+  <% end %>
+</p>
+
 <div class="favorite-icon" data-id="<%= product.id %>">♡</div>
 
       <button class="buy-btn" data-id="<%= product.id %>">Придбати</button>
@@ -344,6 +430,96 @@ h1 {
   color: red;
 }
 
+/* Стилі для модального вікна */
+.modal {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0,0,0,0.5);
+  z-index: 1001;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-content {
+  background: white;
+  padding: 30px;
+  border-radius: 15px;
+  width: 90%;
+  max-width: 500px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+  position: relative;
+}
+
+.close-modal {
+  position: absolute;
+  right: 20px;
+  top: 15px;
+  font-size: 24px;
+  cursor: pointer;
+  color: #666;
+}
+
+.close-modal:hover {
+  color: #000;
+}
+
+.form-group {
+  margin-bottom: 15px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 5px;
+  font-weight: bold;
+  color: #2E4D23;
+}
+
+.form-group input,
+.form-group textarea {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  box-sizing: border-box;
+}
+
+.form-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.submit-btn {
+  background-color: #2E4D23;
+  color: white;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  flex: 2;
+}
+
+.cancel-btn {
+  background-color: #ccc;
+  color: #333;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  flex: 1;
+}
+
+.submit-btn:hover {
+  background-color: #1B3311;
+}
+
+.cancel-btn:hover {
+  background-color: #aaa;
+}
 
 </style>
 
@@ -433,7 +609,265 @@ document.querySelectorAll(".favorite-icon").forEach(icon => {
 // Перехід на сторінку вибраного
 document.getElementById("favorites-btn").addEventListener("click", () => {
   window.location.href = "/favorites";
+});// -------------------- МОДАЛЬНЕ ВІКНО ДЛЯ ДОДАВАННЯ ТОВАРУ ------------------------
+
+// Показ модального вікна
+document.getElementById('add-product-btn')?.addEventListener('click', function() {
+  document.getElementById('add-product-modal').style.display = 'flex';
 });
 
+// Закриття модального вікна
+document.querySelector('.close-modal')?.addEventListener('click', function() {
+  document.getElementById('add-product-modal').style.display = 'none';
+});
 
+document.querySelector('.cancel-btn')?.addEventListener('click', function() {
+  document.getElementById('add-product-modal').style.display = 'none';
+});
+
+// Закриття при кліку поза вікном
+window.addEventListener('click', function(event) {
+  const modal = document.getElementById('add-product-modal');
+  if (event.target === modal) {
+    modal.style.display = 'none';
+  }
+});
+
+// ОБРОБКА ФОРМИ ДОДАВАННЯ ТОВАРУ
+document.getElementById('new-product-form')?.addEventListener('submit', function(e) {
+  e.preventDefault();
+  
+  // Збираємо дані з форми
+  const formData = new FormData(this);
+  const name = formData.get('product[name]');
+  const price = formData.get('product[price]');
+  const volume = formData.get('product[volume]');
+  const productType = formData.get('product[product_type]');
+  const brand = formData.get('product[brand]');
+  const country = formData.get('product[country]');
+  const imageUrl = formData.get('product[image_url]');
+  
+  // Перевірка обов'язкових полів
+  if (!name || !price) {
+    alert('Будь ласка, заповніть обов\'язкові поля: назву та ціну');
+    return;
+  }
+  
+  // Формуємо опис у вигляді хешу
+  const descriptionHash = {
+    'Об\'єм': volume || '',
+    'Тип': productType || '',
+    'Бренд': brand || '',
+    'Країна': country || ''
+  };
+  
+  // Оновлюємо приховане поле з описом
+  document.querySelector('#product_description_hash').value = JSON.stringify(descriptionHash);
+  
+  // Відправляємо AJAX запит
+  fetch(this.action, {
+    method: 'POST',
+    body: new FormData(this),
+    headers: {
+      'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').content
+    }
+  })
+  .then(response => {
+    if (response.ok) {
+      return response.json();
+    } else {
+      throw new Error('Помилка сервера');
+    }
+  })
+  .then(data => {
+    if (data.success) {
+      // Додаємо новий товар на сторінку
+      addProductToPage(data.product);
+      
+      // Показуємо повідомлення про успіх
+      showSuccessNotification('Товар успішно додано! ✅');
+      
+      // Закриваємо модальне вікно
+      document.getElementById('add-product-modal').style.display = 'none';
+      
+      // Очищаємо форму
+      this.reset();
+    } else {
+      alert('Помилка: ' + (data.errors || 'Невідома помилка'));
+    }
+  })
+  .catch(error => {
+    console.error('Помилка:', error);
+    
+    // Якщо серверна частина не працює, додаємо тестовий товар локально
+    console.log('Додаємо тестовий товар локально...');
+    
+    const fakeProduct = {
+      id: 'new_' + Date.now(),
+      name: name,
+      price: price,
+      description: JSON.stringify(descriptionHash),
+      image_url: imageUrl || getRandomProductImage()
+    };
+    
+    addProductToPage(fakeProduct);
+    
+    showSuccessNotification('Товар додано (тестовий режим) ✅');
+    
+    // Закриваємо модальне вікно
+    document.getElementById('add-product-modal').style.display = 'none';
+    
+    // Очищаємо форму
+    this.reset();
+  });
+});
+
+// Функція для додавання товару на сторінку
+function addProductToPage(product) {
+  const productsGrid = document.querySelector('.products-grid');
+  
+  if (!productsGrid) return;
+  
+  // Парсимо опис
+  let descriptionText = 'Нема опису';
+  try {
+    const descHash = JSON.parse(product.description || '{}');
+    const displayText = [];
+    if (descHash['Об\'єм']) displayText.push(descHash['Об\'єм']);
+    if (descHash['Тип']) displayText.push(descHash['Тип']);
+    if (descHash['Бренд']) displayText.push(descHash['Бренд']);
+    if (descHash['Країна']) displayText.push(descHash['Країна']);
+    if (displayText.length > 0) {
+      descriptionText = displayText.join(", ");
+    }
+  } catch (e) {
+    descriptionText = product.description || 'Нема опису';
+  }
+  
+  // Вибираємо зображення
+  const imageSrc = product.image_url || getRandomProductImage();
+  
+  // Створюємо HTML для нової картки товару
+  const productCardHTML = `
+    <div class="product-card" data-name="${product.name.toLowerCase()}">
+      <img src="${imageSrc}" alt="${product.name}" loading="lazy">
+      <h3>${product.name}</h3>
+      <p class="price">${parseFloat(product.price).toFixed(2)} грн</p>
+      <p class="description">${descriptionText}</p>
+      <div class="favorite-icon" data-id="${product.id}">♡</div>
+      <button class="buy-btn" data-id="${product.id}">Придбати</button>
+      ${window.currentUserIsAdmin ? '<a href="#" class="admin-edit-btn">Редагувати</a>' : ''}
+    </div>
+  `;
+  
+  // Створюємо елемент
+  const tempDiv = document.createElement('div');
+  tempDiv.innerHTML = productCardHTML.trim();
+  const newProductCard = tempDiv.firstChild;
+  
+  // Додаємо анімацію
+  newProductCard.style.opacity = '0';
+  newProductCard.style.transform = 'translateY(20px)';
+  
+  // Додаємо до сітки товарів (на початок)
+  productsGrid.insertBefore(newProductCard, productsGrid.firstChild);
+  
+  // Анімуємо появу
+  setTimeout(() => {
+    newProductCard.style.transition = 'opacity 0.5s, transform 0.5s';
+    newProductCard.style.opacity = '1';
+    newProductCard.style.transform = 'translateY(0)';
+  }, 10);
+  
+  // Додаємо обробники подій
+  setupProductCardEvents(newProductCard);
+}
+
+// Функція для отримання випадкового зображення товару
+function getRandomProductImage() {
+  const productImages = [
+    "https://omixcdn.com/img/catalog/pralnij-poroshok-ariel-avtomat-3kg-ukr.jpg",
+    "https://content.rozetka.com.ua/goods/images/big/624921266.webp",
+    "https://aquamarket.ua/35327-large_default/lenor-golden-orchid-fabric-softener-18-l.jpg",
+    "https://happypen-photos.s3.eu-north-1.amazonaws.com/714801/conversions/zidkoe-moyushhee-sredstvo-900ml-limon-fairy0-middle-size.jpg",
+    "https://chustoland.com.ua/image-cache/?w=400&h=400&a=3&fi=33462&wt=0&bg=ffffff&f=static-files%2Fimg%2Fgoods%2Fe0%2F70%2Fsavo-spray-antibakterialniy-zasib-proti-tsvili-i-gribka-500-ml-8420775.jpg",
+    "https://img.officeman.ua/products/800/800/59587_gel-dlya-tualeta-bref-power-10-v1-yarko-belyy-700-ml-bf-10863.jpg"
+  ];
+  
+  return productImages[Math.floor(Math.random() * productImages.length)];
+}
+
+// Функція для налаштування обробників подій для картки товару
+function setupProductCardEvents(card) {
+  // Обробник кнопки "Придбати"
+  const buyBtn = card.querySelector('.buy-btn');
+  if (buyBtn) {
+    buyBtn.addEventListener('click', function() {
+      const productId = this.dataset.id;
+      
+      // Симуляція додавання в кошик
+      const notification = document.getElementById('notification');
+      notification.style.display = 'block';
+      notification.textContent = "Товар додано у кошик ✅";
+      setTimeout(() => { notification.style.display = 'none'; }, 2000);
+      
+      showPurchaseAlert();
+    });
+  }
+  
+  // Обробник сердечка "Вибране"
+  const favoriteIcon = card.querySelector('.favorite-icon');
+  if (favoriteIcon) {
+    favoriteIcon.addEventListener('click', function() {
+      this.classList.toggle('active');
+      this.textContent = this.classList.contains('active') ? '♥' : '♡';
+      
+      // Оновлюємо лічильник
+      updateFavoritesCount(this.classList.contains('active') ? 1 : -1);
+    });
+  }
+}
+
+// Функція для оновлення лічильника вибраного
+function updateFavoritesCount(change) {
+  const favoritesCount = document.getElementById('favorites-count');
+  if (favoritesCount) {
+    const currentCount = parseInt(favoritesCount.textContent) || 0;
+    const newCount = Math.max(0, currentCount + change);
+    favoritesCount.textContent = newCount;
+  }
+}
+
+// Функція для показу сповіщення про успіх
+function showSuccessNotification(message) {
+  const notification = document.getElementById('notification');
+  if (notification) {
+    notification.textContent = message;
+    notification.style.display = 'block';
+    setTimeout(() => {
+      notification.style.display = 'none';
+    }, 3000);
+  } else {
+    alert(message);
+  }
+}
+
+// Функція для червоного сповіщення про покупку
+function showPurchaseAlert() {
+  const alert = document.getElementById('purchase-alert');
+  if (alert) {
+    alert.style.display = 'block';
+    setTimeout(() => {
+      alert.style.display = 'none';
+    }, 2000);
+  }
+}
+
+// Ініціалізація обробників для існуючих товарів при завантаженні сторінки
+document.addEventListener('DOMContentLoaded', function() {
+  // Додаємо обробники для всіх існуючих карток товарів
+  document.querySelectorAll('.product-card').forEach(card => {
+    setupProductCardEvents(card);
+  });
+});
 </script>

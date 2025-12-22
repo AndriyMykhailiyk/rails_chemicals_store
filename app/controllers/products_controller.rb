@@ -4,15 +4,9 @@ class ProductsController < ApplicationController
 
   def index
     @products = Product.all
-
-    # 🔍 Фільтрація по бренду (НЕ ламає існуюче)
     @products = @products.where(brand: params[:brand]) if params[:brand].present?
-
-    # 🔽 Існуюче сортування
     @products = @products.order(price: :asc) if params[:sort] == "price_asc"
     @products = @products.order(price: :desc) if params[:sort] == "price_desc"
-
-    # 🔽 Додаю нові види сортування
     @products = @products.order(name: :asc) if params[:sort] == "name_asc"
     @products = @products.order(name: :desc) if params[:sort] == "name_desc"
     @products = @products.order(created_at: :desc) if params[:sort] == "newest"

@@ -45,14 +45,50 @@
   </div>
 </div>
 
+<div id="orders-section" class="orders-section">
+  <h3>Мої замовлення</h3>
+  <div id="orders-list"></div>
+</div>
+
 <style>
 body {
   background-color: #F4F6F0;
   font-family: 'Arial', sans-serif;
   margin: 0;
-  padding: 20px;
+
   color: #2E4D23;
 }
+
+.orders-section {
+  max-width: 900px;
+  margin: 40px auto 0;
+  background: #E8F1E5;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.orders-section h3 {
+  text-align: center;
+  margin-top: 0;
+}
+
+.order-card {
+  background: #F4F6F0;
+  border-left: 6px solid #2E4D23;
+  padding: 15px 20px;
+  border-radius: 10px;
+  margin-bottom: 15px;
+}
+
+.order-card strong {
+  font-size: 1.1rem;
+}
+
+.order-card p {
+  margin: 6px 0;
+}
+
 
 .cart-container {
   display: flex;
@@ -263,10 +299,42 @@ body {
   color: #2E4D23;
   padding: 100px 20px;
 }
+
+.order-card {
+  position: relative; /* Додаємо для позиціонування хрестика */
+  background: #F4F6F0;
+  border-left: 6px solid #2E4D23;
+  padding: 15px 20px;
+  border-radius: 10px;
+  margin-bottom: 15px;
+}
+
+.order-card .delete-order-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: #e74c3c;
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 25px;
+  height: 25px;
+  cursor: pointer;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.order-card .delete-order-btn:hover {
+  background: #c0392b;
+  transform: scale(1.1);
+}
+
 </style>
 
-<script>
-let currentTotal = 0;
+<script>let currentTotal = 0;
 
 // Рендер товарів у кошику
 function renderCart(products) {
@@ -306,7 +374,7 @@ function renderCart(products) {
         <button class="qty-plus" data-id="${product.id}" style="padding:6px 10px;">+</button>
       </div>
 
-      <span>${itemTotal} ₴</span>
+      <span class="item-total" data-id="${product.id}">${itemTotal} ₴</span>
       <button class="remove-btn" data-id="${product.id}">Видалити</button>
     `;
 
@@ -315,59 +383,6 @@ function renderCart(products) {
 
   currentTotal = totalPrice;
   updateSummary();
-
-  // ======= КНОПКИ ВИДАЛЕННЯ =======
-  document.querySelectorAll('.remove-btn').forEach(btn => {
-    btn.addEventListener('click', function() {
-      const productId = this.dataset.id;
-      fetch('/cart/remove', {
-        method: 'DELETE',
-        headers: {
-          'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').content,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ product_id: productId })
-      })
-      .then(response => response.json())
-      .then(products => renderCart(products));
-    });
-  });
-
-  // ======= КНОПКИ ЗБІЛЬШЕННЯ КІЛЬКОСТІ =======
-  document.querySelectorAll('.qty-plus').forEach(btn => {
-    btn.addEventListener('click', function() {
-      const productId = this.dataset.id;
-
-      fetch('/cart/increase', {
-        method: 'PATCH',
-        headers: {
-          'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').content,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ product_id: productId })
-      })
-      .then(res => res.json())
-      .then(products => renderCart(products));
-    });
-  });
-
-  // ======= КНОПКИ ЗМЕНШЕННЯ КІЛЬКОСТІ =======
-  document.querySelectorAll('.qty-minus').forEach(btn => {
-    btn.addEventListener('click', function() {
-      const productId = this.dataset.id;
-
-      fetch('/cart/decrease', {
-        method: 'PATCH',
-        headers: {
-          'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').content,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ product_id: productId })
-      })
-      .then(res => res.json())
-      .then(products => renderCart(products));
-    });
-  });
 }
 
 // Оновлення підсумку
@@ -387,6 +402,95 @@ function updateSummary() {
 
   modalPriceEl.textContent = finalPrice + " ₴";
 }
+
+// ======= ДЕЛЕГИРОВАНИЕ СОБЫТИЙ =======
+// ======= ДЕЛЕГИРОВАНИЕ СОБЫТИЙ =======
+document.addEventListener('click', function(e) {
+
+// ➕ Збільшити кількість
+if (e.target.classList.contains('qty-plus')) {
+  const productId = e.target.dataset.id;
+  const quantityElement = document.querySelector(`.qty-count[data-id="${productId}"]`);
+  const newQuantity = parseInt(quantityElement.textContent) + 1;
+
+  // Оновлення кількості товару в клієнті
+  quantityElement.textContent = newQuantity;
+
+  // Відправка зміни на сервер
+  fetch('/cart/increase', {
+    method: 'PATCH',
+    headers: {
+      'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').content,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ product_id: productId })
+  })
+  .then(() => fetch('/cart.json'))
+  .then(res => res.json())
+  .then(products => renderCart(products));
+}
+
+// ➖ Зменшити кількість
+if (e.target.classList.contains('qty-minus')) {
+  const productId = e.target.dataset.id;
+  const quantityElement = document.querySelector(`.qty-count[data-id="${productId}"]`);
+  const newQuantity = Math.max(parseInt(quantityElement.textContent) - 1, 1);
+
+  // Оновлення кількості товару в клієнті
+  quantityElement.textContent = newQuantity;
+
+  // Відправка зміни на сервер
+  fetch('/cart/decrease', {
+    method: 'PATCH',
+    headers: {
+      'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').content,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({ product_id: productId })
+  })
+  .then(() => fetch('/cart.json'))
+  .then(res => res.json())
+  .then(products => renderCart(products));
+}
+
+
+  // ❌ Видалити товар
+  if (e.target.classList.contains('remove-btn')) {
+    const productId = e.target.dataset.id;
+
+    fetch('/cart/remove', {
+      method: 'DELETE',
+      headers: {
+        'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').content,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ product_id: productId })
+    })
+    .then(() => fetch('/cart.json'))
+    .then(res => res.json())
+    .then(products => renderCart(products));
+  }
+ if (e.target.classList.contains('delete-order-btn')) {
+    const index = parseInt(e.target.dataset.index);
+    
+    if (confirm("Ви впевнені, що хочете видалити це замовлення?")) {
+      // Видаляємо замовлення з масиву
+      orders.splice(index, 1);
+      
+      // Оновлюємо localStorage
+      localStorage.setItem('orders', JSON.stringify(orders));
+      
+      // Перемальовуємо список замовлень
+      renderOrders();
+      
+      // Оновлюємо лічильник (опціонально)
+      if (orders.length === 0) {
+        localStorage.removeItem('orderCounter');
+      }
+    }
+  }
+});
+
 
 // Промокод
 document.getElementById('apply-promo').addEventListener('click', function() {
@@ -427,4 +531,68 @@ paymentForm.addEventListener('submit', function(e) {
 fetch('/cart.json')
   .then(response => response.json())
   .then(products => renderCart(products));
+
+let orderCounter = Number(localStorage.getItem('orderCounter')) || 0;
+let orders = JSON.parse(localStorage.getItem('orders')) || [];
+
+// Рендер замовлень
+function renderOrders() {
+  const ordersList = document.getElementById('orders-list');
+  ordersList.innerHTML = "";
+
+  orders.forEach((order, index) => {
+    const div = document.createElement('div');
+    div.className = "order-card";
+
+    div.innerHTML = `
+      <button class="delete-order-btn" data-index="${index}">×</button>
+      <strong>Замовлення №${order.number}</strong>
+      <p><b>Ім'я:</b> ${order.name}</p>
+      <p><b>Email:</b> ${order.email}</p>
+      <p><b>Сума:</b> ${order.amount} ₴</p>
+      <p><b>Дата:</b> ${order.date}</p>
+      <p><b>Статус:</b> ✅ Оплачено</p>
+    `;
+
+    ordersList.appendChild(div);
+  });
+}
+
+// Після оплати
+paymentForm.addEventListener('submit', function(e) {
+  e.preventDefault();
+
+  const name = paymentForm.name.value;
+  const email = paymentForm.email.value;
+  const amount = document.getElementById('modal-final-price').textContent;
+
+  orderCounter++;
+  localStorage.setItem('orderCounter', orderCounter);
+
+  const order = {
+    number: orderCounter,
+    name,
+    email,
+    amount,
+    date: new Date().toLocaleString()
+  };
+
+  orders.unshift(order);
+  localStorage.setItem('orders', JSON.stringify(orders));
+
+  renderOrders();
+
+  paymentForm.style.display = "none";
+  successMsg.style.display = "block";
+
+  setTimeout(() => {
+    modal.style.display = "none";
+    paymentForm.reset();
+  }, 2000);
+});
+
+// При завантаженні сторінки
+renderOrders();
+
+
 </script>
